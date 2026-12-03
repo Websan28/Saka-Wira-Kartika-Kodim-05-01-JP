@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -81,6 +82,41 @@ class AuthController extends Controller
             : redirect()->route('admin.dashboard');
     }
 
+    public function showUsernameChange(): View
+    {
+        return view('auth.change-username');
+    }
+
+    public function updateUsername(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $request->merge([
+            'username' => strtolower(trim((string) $request->input('username', ''))),
+        ]);
+
+        $data = $request->validate([
+            'username' => [
+                'required', 'string', 'min:3', 'max:60',
+                'regex:/^[a-z0-9._-]+$/',
+                Rule::unique('users', 'username')->ignore($user->getKey()),
+            ],
+            'current_password' => ['required', 'current_password'],
+        ], [
+            'username.regex' => 'Username hanya boleh menggunakan huruf kecil, angka, titik, garis bawah, dan tanda hubung.',
+        ]);
+
+        $previousUsername = $user->username;
+        $user->update(['username' => $data['username']]);
+
+        AuditLog::record(
+            $user->id,
+            'Keamanan',
+            "Mengubah username dari {$previousUsername} menjadi {$data['username']}.",
+            $request->ip(),
+        );
+
+        return redirect()->route('account.username')->with('success', 'Username berhasil diperbarui. Gunakan username baru pada login berikutnya.');
+    }
     public function showPasswordChange(): View
     {
         return view('auth.change-password');

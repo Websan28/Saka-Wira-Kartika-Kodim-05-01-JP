@@ -1,6 +1,8 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Materi & Kuis Â· Portal Peserta')
+@section('title', 'Materi & Kuis · Portal Peserta')
+@section('meta_description', 'Akses materi dan kuis pembinaan Saka Wira Kartika berdasarkan pekan dan krida.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 <div class="mx-auto my-6 max-w-7xl rounded-3xl border border-saka-300/50 bg-surface/95 p-4 shadow-2xl shadow-saka-900/15 sm:p-6 lg:my-8 lg:p-8">
@@ -14,7 +16,7 @@
 
       <section class="swk-reveal min-h-[560px] rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm sm:p-8" data-reveal>
         @if($activeMeeting)
-          <div class="flex flex-wrap items-center justify-between gap-3"><span class="rounded-full bg-brass-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-brass-600">Pekan {{ $activeMeeting->meeting_number }} @if($activeMeeting->meeting_date)Â· {{ \Carbon\Carbon::parse($activeMeeting->meeting_date)->translatedFormat('d F Y') }}@endif</span><span class="text-[10px] font-semibold text-stone-400">{{ $activeType==='materi'?'MODUL PEMBELAJARAN':'EVALUASI' }}</span></div>
+          <div class="flex flex-wrap items-center justify-between gap-3"><span class="rounded-full bg-brass-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-brass-600">Pekan {{ $activeMeeting->meeting_number }} @if($activeMeeting->meeting_date)· {{ \Carbon\Carbon::parse($activeMeeting->meeting_date)->translatedFormat('d F Y') }}@endif</span><span class="text-[10px] font-semibold text-stone-400">{{ $activeType==='materi'?'MODUL PEMBELAJARAN':'EVALUASI' }}</span></div>
           @if($activeType==='materi')
             @if(! $activeMeeting->unlock_materi)<div class="py-20 text-center"><i data-lucide="lock-keyhole" class="mx-auto h-10 w-10 text-stone-300"></i><h2 class="mt-4 font-bold text-saka-900">Materi belum dibuka</h2><p class="mt-1 text-sm text-stone-500">Pengurus akan membuka akses saat materi siap.</p></div>@else
               <h2 class="mt-4 text-2xl font-bold tracking-tight text-saka-900">{{ $activeMeeting->title }}</h2><p class="mt-2 max-w-3xl text-sm leading-7 text-stone-600">{{ $activeMeeting->summary }}</p>

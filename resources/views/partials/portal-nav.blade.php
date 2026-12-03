@@ -1,4 +1,4 @@
-﻿@php
+@php
   $currentUser = auth()->user();
   $isParticipant = $currentUser?->role === 'peserta';
   $isStaff = $currentUser && ! $isParticipant;
@@ -25,7 +25,7 @@
         <span class="leading-tight"><span class="block text-sm font-bold tracking-tight text-saka-50 sm:text-base">Saka Wira Kartika</span><span class="mt-1 block text-[9px] font-semibold uppercase tracking-[.15em] text-saka-100 sm:text-[10px]">Pramuka Matra Darat <span class="text-brass-300">·</span> TNI AD</span></span>
       </a>
 
-      <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+      <nav class="hidden items-center gap-1 xl:flex" aria-label="Navigasi utama">
         @if($isParticipant)
           <a href="{{ route('home') }}" class="{{ request()->routeIs('home','public.*') ? $navActive : $nav }}">Beranda</a>
           <a href="{{ route('peserta.dashboard') }}" class="{{ request()->routeIs('peserta.dashboard') ? $navActive : $nav }}">Dashboard</a>
@@ -49,23 +49,42 @@
       <div class="flex shrink-0 items-center gap-2 sm:gap-3">
         @auth
           <div class="hidden max-w-44 text-right leading-tight sm:block"><div class="truncate text-xs font-bold text-saka-50">{{ $currentUser->name }}</div><div class="mt-1 truncate text-[10px] font-medium text-brass-200">{{ $roleLabel }}</div></div>
-          <a href="{{ route('password.change') }}" class="hidden rounded-lg px-2.5 py-2 text-xs font-semibold text-saka-100 hover:bg-saka-700 hover:text-brass-200 xl:inline-flex">Password</a>
+          @if(!$currentUser->must_change_password)<a href="{{ route('account.username') }}" class="hidden rounded-lg px-2.5 py-2 text-xs font-semibold text-saka-100 hover:bg-saka-700 hover:text-brass-200 xl:inline-flex">Username</a>@endif<a href="{{ route('password.change') }}" class="hidden rounded-lg px-2.5 py-2 text-xs font-semibold text-saka-100 hover:bg-saka-700 hover:text-brass-200 xl:inline-flex">Password</a>
           <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-saka-400 px-3 py-2 text-xs font-semibold text-saka-100 transition hover:border-brass-300 hover:bg-saka-700"><i data-lucide="log-out" class="h-3.5 w-3.5"></i><span>Keluar</span></button></form>
         @else
           <a href="{{ route('login') }}" class="swk-button rounded-lg bg-maroon-700 px-4 py-2.5 text-sm font-semibold text-brass-100 shadow-sm hover:bg-maroon-800 hover:shadow-md">Masuk Akun</a>
         @endauth
-        <button id="btn-mobile-menu" type="button" aria-label="Buka menu" aria-expanded="false" class="rounded-lg p-2 text-saka-100 transition hover:bg-saka-700 lg:hidden"><i data-lucide="menu" class="h-5 w-5"></i></button>
+        <button id="btn-mobile-menu" type="button" aria-label="Buka menu" aria-controls="mobile-menu" aria-expanded="false" class="rounded-lg p-2 text-saka-100 transition hover:bg-saka-700 xl:hidden"><i data-lucide="menu" class="h-5 w-5"></i></button>
       </div>
     </div>
 
-    <nav id="mobile-menu" class="hidden border-t border-saka-600 py-3 lg:hidden" aria-label="Navigasi seluler">
+    <nav id="mobile-menu" class="hidden border-t border-saka-600 py-3 xl:hidden" aria-label="Navigasi seluler">
       <div class="grid gap-1">
         @if($isParticipant)
-          <a class="{{ $nav }}" href="{{ route('home') }}">Beranda</a><a class="{{ $nav }}" href="{{ route('peserta.dashboard') }}">Dashboard</a><a class="{{ $nav }}" href="{{ route('peserta.lms') }}">Materi &amp; Kuis</a><a class="{{ $nav }}" href="{{ route('peserta.dashboard') }}#kas">Uang Kas</a><a class="{{ $nav }}" href="{{ route('password.change') }}">Ganti password</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}">Beranda</a>
+          <a class="{{ $nav }}" href="{{ route('peserta.dashboard') }}">Dashboard</a>
+          <a class="{{ $nav }}" href="{{ route('peserta.lms') }}">Materi &amp; Kuis</a>
+          <a class="{{ $nav }}" href="{{ route('peserta.dashboard') }}#kas">Uang Kas</a>
+          @if(!$currentUser->must_change_password)
+            <a class="{{ $nav }}" href="{{ route('account.username') }}">Ganti username</a>
+          @endif
+          <a class="{{ $nav }}" href="{{ route('password.change') }}">Ganti password</a>
         @elseif($isStaff)
-          <a class="{{ $nav }}" href="{{ route('home') }}">Beranda</a><a class="{{ $nav }}" href="{{ route('admin.dashboard') }}">Panel Pengurus</a>@if($canSeeCash)<a class="{{ $nav }}" href="{{ route('admin.dashboard') }}#kas-admin">Keuangan</a>@endif<a class="{{ $nav }}" href="{{ route('password.change') }}">Ganti password</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}">Beranda</a>
+          <a class="{{ $nav }}" href="{{ route('admin.dashboard') }}">Panel Pengurus</a>
+          @if($canSeeCash)
+            <a class="{{ $nav }}" href="{{ route('admin.dashboard') }}#kas-admin">Keuangan</a>
+          @endif
+          @if(!$currentUser->must_change_password)
+            <a class="{{ $nav }}" href="{{ route('account.username') }}">Ganti username</a>
+          @endif
+          <a class="{{ $nav }}" href="{{ route('password.change') }}">Ganti password</a>
         @else
-          <a class="{{ $nav }}" href="{{ route('home') }}">Beranda</a><a class="{{ $nav }}" href="{{ route('home') }}#tentang">Tentang</a><a class="{{ $nav }}" href="{{ route('home') }}#krida">Lima Krida</a><a class="{{ $nav }}" href="{{ route('home') }}#kegiatan">Kegiatan</a><a class="{{ $nav }}" href="{{ route('home') }}#pendaftaran">Pendaftaran</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}">Beranda</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}#tentang">Tentang</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}#krida">Lima Krida</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}#kegiatan">Kegiatan</a>
+          <a class="{{ $nav }}" href="{{ route('home') }}#pendaftaran">Pendaftaran</a>
         @endif
       </div>
     </nav>

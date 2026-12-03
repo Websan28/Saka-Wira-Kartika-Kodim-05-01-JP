@@ -12,11 +12,13 @@ class SuperAdminAccountController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['username' => strtolower(trim((string) $request->input('username', '')))]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'username' => ['required', 'string', 'max:60', 'unique:users,username'],
+            'username' => ['required', 'string', 'min:3', 'max:60', 'regex:/^[a-z0-9._-]+$/', 'unique:users,username'],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'in:super_admin,ketua,bendahara,sekretaris,pj_krida,peserta'],
+            'role' => ['required', 'in:ketua,bendahara,sekretaris,pj_krida,peserta'],
             'krida_id' => ['required_if:role,pj_krida', 'nullable', 'exists:kridas,id'],
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'angkatan' => ['nullable', 'string', 'max:20'],
@@ -39,6 +41,44 @@ class SuperAdminAccountController extends Controller
         return back()->with('success', "Akun {$data['username']} berhasil dibuat!");
     }
 
+    public function updateRole(Request $request, int $userId): RedirectResponse
+    {
+        $target = User::findOrFail($userId);
+        if ($target->role === 'super_admin') {
+            return back()->withErrors(['role' => 'Peran Super Admin utama tidak dapat diubah dari pengelolaan akun.']);
+        }
+
+        $data = $request->validate([
+            'role' => ['required', 'in:ketua,bendahara,sekretaris,pj_krida,peserta'],
+            'angkatan' => ['required', 'string', 'max:20'],
+            'krida_id' => ['required_if:role,pj_krida', 'nullable', 'exists:kridas,id'],
+        ]);
+
+        $previousRole = $target->role;
+        $previousCohort = $target->angkatan;
+        $target->update([
+            'role' => $data['role'],
+            'angkatan' => trim($data['angkatan']),
+            'krida_id' => $data['krida_id'] ?? null,
+        ]);
+
+        $roleLabels = [
+            'ketua' => 'Ketua Dewan Saka',
+            'bendahara' => 'Bendahara',
+            'sekretaris' => 'Sekretaris / Piket',
+            'pj_krida' => 'PJ Krida',
+            'peserta' => 'Peserta',
+        ];
+        AuditLog::record(
+            $request->user()->id,
+            'Akun',
+            "Mengubah akses {$target->username}: {$previousRole} ({$previousCohort}) menjadi {$data['role']} ({$target->angkatan}).",
+            $request->ip(),
+        );
+
+        return back()->with('success', "Akses {$target->name} diperbarui menjadi {$roleLabels[$data['role']]} - Angkatan {$target->angkatan}. Minta pengguna keluar lalu masuk kembali agar menu sesuai dengan peran barunya.");
+    }
+
     public function resetPassword(Request $request, int $userId): RedirectResponse
     {
         $target = User::findOrFail($userId);
@@ -57,8 +97,8 @@ class SuperAdminAccountController extends Controller
     public function destroy(Request $request, int $userId): RedirectResponse
     {
         $target = User::findOrFail($userId);
-        if ($target->username === 'superadmin') {
-            return back()->with('success', 'Akun utama superadmin tidak dapat dihapus.');
+        if ($target->role === 'super_admin') {
+            return back()->with('success', 'Akun Super Admin utama tidak dapat dihapus.');
         }
 
         $uname = $target->username;

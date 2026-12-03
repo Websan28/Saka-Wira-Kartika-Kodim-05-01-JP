@@ -1,6 +1,8 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Portal Peserta Â· Saka Wira Kartika')
+@section('title', 'Portal Peserta · Saka Wira Kartika')
+@section('meta_description', 'Dashboard peserta Saka Wira Kartika untuk melihat administrasi, kecakapan, agenda latihan, dan informasi anggota.')
+@section('robots', 'noindex,nofollow')
 
 @section('content')
 @php
@@ -16,7 +18,7 @@
   <section class="participant-hero relative isolate overflow-hidden rounded-3xl bg-saka-900 p-6 text-brass-100 shadow-xl shadow-saka-900/10 sm:p-8">
     <div class="absolute -right-12 -top-20 -z-10 h-72 w-72 rounded-full border border-brass-200/15"></div><div class="absolute -right-2 -top-10 -z-10 h-52 w-52 rounded-full border border-brass-200/10"></div>
     <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-4"><div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-brass-200/30 bg-surface/10 text-lg font-bold text-brass-200 shadow-inner">{{ collect(explode(' ', $member->name))->map(fn($part)=>mb_substr($part,0,1))->take(2)->implode('') }}</div><div><p class="text-[10px] font-bold uppercase tracking-[.2em] text-brass-200">Portal Peserta Â· Angkatan {{ $member->angkatan }}</p><h1 class="mt-1 text-2xl font-bold sm:text-3xl">Halo, {{ $member->name }}</h1><p class="mt-1 text-xs text-brass-100">NTA {{ $member->nta ?: 'Belum ditetapkan' }} <span class="mx-1 text-brass-200">Â·</span>{{ $memberKrida ? 'Krida '.$memberKrida->name : 'Krida belum ditetapkan' }}</p></div></div>
+      <div class="flex items-center gap-4"><div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-brass-200/30 bg-surface/10 text-lg font-bold text-brass-200 shadow-inner">{{ collect(explode(' ', $member->name))->map(fn($part)=>mb_substr($part,0,1))->take(2)->implode('') }}</div><div><p class="text-[10px] font-bold uppercase tracking-[.2em] text-brass-200">Portal Peserta · Angkatan {{ $member->angkatan }}</p><h1 class="mt-1 text-2xl font-bold sm:text-3xl">Halo, {{ $member->name }}</h1><p class="mt-1 text-xs text-brass-100">NTA {{ $member->nta ?: 'Belum ditetapkan' }} <span class="mx-1 text-brass-200">·</span>{{ $memberKrida ? 'Krida '.$memberKrida->name : 'Krida belum ditetapkan' }}</p></div></div>
       <a href="{{ route('peserta.lms') }}" class="swk-button shrink-0 rounded-xl bg-brass-300 px-5 py-3 text-sm font-bold text-saka-900 shadow-lg hover:bg-brass-200">Lanjutkan belajar <i data-lucide="arrow-up-right" class="h-4 w-4"></i></a>
     </div>
   </section>

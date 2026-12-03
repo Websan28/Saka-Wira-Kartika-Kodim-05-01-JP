@@ -35,6 +35,10 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/ganti-password', [AuthController::class, 'showPasswordChange'])->middleware('auth')->name('password.change');
 Route::put('/ganti-password', [AuthController::class, 'updatePassword'])->middleware(['auth', 'password.changed'])->name('password.change.update');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::middleware(['auth', 'password.changed'])->group(function () {
+    Route::get('/akun/username', [AuthController::class, 'showUsernameChange'])->name('account.username');
+    Route::patch('/akun/username', [AuthController::class, 'updateUsername'])->name('account.username.update');
+});
 
 // 3. PORTAL PESERTA (KHUSUS ROLE PESERTA)
 Route::middleware(['auth', 'password.changed', 'role:peserta'])->prefix('peserta')->name('peserta.')->group(function () {
@@ -138,6 +142,7 @@ Route::middleware(['auth', 'password.changed', 'role:super_admin,ketua,bendahara
     Route::middleware('role:super_admin')->prefix('akun')->name('accounts.')->group(function () {
         Route::post('/', [SuperAdminAccountController::class, 'store'])->name('store');
         Route::patch('/{userId}/reset-password', [SuperAdminAccountController::class, 'resetPassword'])->name('reset');
+        Route::patch('/{userId}/role', [SuperAdminAccountController::class, 'updateRole'])->name('role.update');
         Route::delete('/{userId}', [SuperAdminAccountController::class, 'destroy'])->name('destroy');
     });
 });

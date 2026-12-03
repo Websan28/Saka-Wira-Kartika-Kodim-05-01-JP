@@ -1,6 +1,7 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 
-@section('title', 'Saka Wira Kartika Â· Pembinaan Pramuka Matra Darat')
+@section('title', 'Saka Wira Kartika - Pembinaan Pramuka Matra Darat')
+@section('meta_description', 'Kenali lima krida Saka Wira Kartika, agenda pembinaan, dan cara mendaftar sebagai Pramuka Penegak atau Pandega.')
 
 @section('content')
 <section class="relative isolate min-h-[620px] overflow-hidden bg-saka-900 text-brass-100 sm:min-h-[680px]">
@@ -58,7 +59,7 @@
         <article class="swk-card swk-reveal group flex flex-col rounded-2xl border border-stone-200 bg-surface p-5 shadow-sm sm:p-6" data-reveal data-tilt>
           <div class="flex items-center justify-between"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-saka-50 text-saka-700 transition group-hover:bg-saka-800 group-hover:text-brass-200"><i data-lucide="{{ $kridaIcons[$krida->slug] ?? 'compass' }}" class="h-6 w-6"></i></span><span class="font-mono text-xs font-semibold tracking-widest text-stone-400">0{{ $index + 1 }}</span></div>
           <h3 class="mt-5 text-lg font-bold text-saka-900">{{ $krida->name }}</h3><p class="mt-2 flex-1 text-sm leading-6 text-stone-600">{{ $krida->overview }}</p>
-          <div class="mt-5 border-t border-stone-100 pt-4"><p class="text-[10px] font-bold uppercase tracking-[.16em] text-stone-400">Kecakapan khusus</p><ul class="mt-2 space-y-1.5 text-xs leading-5 text-stone-600">@forelse($krida->skks->take(3) as $skk)<li class="flex gap-2"><span class="text-brass-500">â—†</span><span>{{ $skk->title }}</span></li>@empty<li>Informasi SKK segera tersedia.</li>@endforelse</ul>
+          <div class="mt-5 border-t border-stone-100 pt-4"><p class="text-[10px] font-bold uppercase tracking-[.16em] text-stone-400">Kecakapan khusus</p><ul class="mt-2 space-y-1.5 text-xs leading-5 text-stone-600">@forelse($krida->skks->take(3) as $skk)<li class="flex gap-2"><span class="text-brass-500">&#8226;</span><span>{{ $skk->title }}</span></li>@empty<li>Informasi SKK segera tersedia.</li>@endforelse</ul>
             <a href="{{ route('public.krida', $krida->slug) }}" class="mt-5 inline-flex items-center gap-2 text-xs font-bold text-saka-700 transition hover:text-brass-600">Buka materi &amp; video <i data-lucide="arrow-right" class="h-4 w-4 transition group-hover:translate-x-1"></i></a>
           </div>
         </article>
@@ -70,10 +71,13 @@
 <section id="kegiatan" class="activity-section scroll-mt-24 mx-auto my-8 max-w-7xl rounded-3xl border border-brass-500/25 bg-surface px-4 py-12 shadow-xl shadow-saka-900/10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
   <div class="swk-reveal flex flex-col justify-between gap-4 sm:flex-row sm:items-end" data-reveal><div><p class="text-[10px] font-bold uppercase tracking-[.2em] text-brass-600">Kabar saka</p><h2 class="mt-2 text-3xl font-bold tracking-tight text-saka-900">Kegiatan &amp; informasi resmi</h2></div><p class="max-w-md text-sm leading-6 text-stone-600">Ikuti agenda latihan dan cerita kegiatan dari Saka Wira Kartika.</p></div>
   @php($activityCount = $activities->take(6)->count())
-  <div class="activity-grid mt-8 {{ $activityCount === 1 ? 'mx-auto max-w-2xl' : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3' }}">
+  <div class="activity-grid mt-8 {{ $activityCount === 1 ? 'mx-auto w-full max-w-3xl' : 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3' }}">
     @forelse($activities->take(6) as $activity)
       <article class="activity-card swk-card swk-reveal overflow-hidden rounded-2xl border border-saka-900/10 bg-surface shadow-sm" data-reveal data-tilt>
-        @if($activity->photo_path)<div class="activity-photo overflow-hidden"><img src="{{ asset('storage/'.$activity->photo_path) }}" alt="Dokumentasi {{ $activity->title }}" loading="lazy" class="h-full w-full object-cover transition duration-500"></div>@else<div class="activity-photo activity-photo-placeholder grid place-items-center"><span class="grid h-16 w-16 place-items-center rounded-3xl border border-white/35 bg-white/40 text-saka-700 shadow-sm"><i data-lucide="image" class="h-7 w-7"></i></span></div>@endif
+<div class="activity-photo relative isolate overflow-hidden">
+          <div class="activity-photo-placeholder absolute inset-0 grid place-items-center" aria-hidden="true"><div class="text-center"><span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-white/50 bg-white/55 text-saka-700 shadow-sm"><i data-lucide="{{ $activity->type === 'formal' ? 'megaphone' : 'compass' }}" class="h-6 w-6"></i></span><p class="mt-3 text-xs font-semibold tracking-wide text-saka-800">Dokumentasi kegiatan</p><p class="mt-1 text-[10px] text-saka-700/70">Saka Wira Kartika</p></div></div>
+          @if($activity->photo_path)<img src="{{ asset('storage/'.$activity->photo_path) }}" alt="Dokumentasi {{ $activity->title }}" loading="lazy" decoding="async" onerror="this.hidden=true" class="absolute inset-0 z-10 h-full w-full object-cover transition duration-500">@endif
+        </div>
         <div class="p-5 sm:p-6"><div class="flex flex-wrap items-center justify-between gap-3"><span class="rounded-full px-3 py-1.5 text-[10px] font-bold {{ $activity->type === 'formal' ? 'bg-brass-50 text-brass-600' : 'bg-saka-50 text-saka-700' }}">{{ $activity->type === 'formal' ? 'Informasi Formal' : 'Krida '.($activity->krida_name ?? '') }}</span><time class="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500" datetime="{{ $activity->activity_date }}"><i data-lucide="calendar-days" class="h-3.5 w-3.5 text-brass-600"></i>{{ \Carbon\Carbon::parse($activity->activity_date)->translatedFormat('d M Y') }}</time></div><h3 class="mt-4 text-lg font-bold leading-snug text-saka-900">{{ $activity->title }}</h3><p class="mt-2 line-clamp-3 text-sm leading-6 text-stone-600">{{ $activity->description }}</p><div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-saka-900/10 pt-4 text-xs text-stone-600"><span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="h-3.5 w-3.5 text-brass-600"></i>{{ $activity->location ?: 'Lokasi menyusul' }}</span><span class="inline-flex items-center gap-1.5"><i data-lucide="clock-3" class="h-3.5 w-3.5 text-brass-600"></i>{{ $activity->time_range ?: 'Waktu menyusul' }}</span></div></div>
       </article>
     @empty
